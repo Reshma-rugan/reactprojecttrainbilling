@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Train Ticket Booking</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.development.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.development.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet"/>
+
+  <style>
+    /* ===== RESET & BASE ===== */
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0d1b2a 0%, #1b263b 50%, #415a77 100%);
+      font-family: 'Poppins', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    /* ===== CARD ===== */
+    .card {
+      background: rgba(255,255,255,0.06);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255,255,255,0.14);
+      border-radius: 24px;
+      padding: 42px 40px;
+      width: 100%;
+      max-width: 540px;
+      box-shadow: 0 32px 64px rgba(0,0,0,0.45);
+    }
+
+    /* ===== HEADER ===== */
+    .header { margin-bottom: 32px; }
+    .logo { font-family: 'Playfair Display', serif; font-size: 2rem; color: #f4c542; letter-spacing: 1px; }
+    .logo span { color: #ffffff; }
+    .tagline { color: rgba(255,255,255,0.45); font-size: 0.78rem; letter-spacing: 1.5px; text-transform: uppercase; margin-top: 4px; }
+
+    /* ===== FORM GROUPS ===== */
+    .form-row { display: flex; gap: 16px; margin-bottom: 20px; }
+    .form-group { flex: 1; display: flex; flex-direction: column; }
+    .form-group.full { flex: none; width: 100%; }
+    .form-group label {
+      color: rgba(255,255,255,0.55);
+      font-size: 0.7rem;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    /* ===== SELECT ===== */
+    select {
+      background: rgba(255,255,255,0.09);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 12px;
+      color: #ffffff;
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.88rem;
+      padding: 12px 14px;
+      appearance: none;
+      -webkit-appearance: none;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='rgba(255,255,255,0.4)' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 14px center;
+      padding-right: 36px;
+    }
+    select:focus { outline: none; border-color: #f4c542; background-color: rgba(244,197,66,0.07); }
+    select option { background: #1b263b; color: #fff; }
+    select:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    /* ===== FARE BOX ===== */
+    .fare-display {
+      background: linear-gradient(135deg, rgba(244,197,66,0.12), rgba(240,112,64,0.1));
+      border: 1px solid rgba(244,197,66,0.3);
+      border-radius: 14px;
+      padding: 18px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 28px;
+    }
+    .fare-label { color: rgba(255,255,255,0.5); font-size: 0.75rem; letter-spacing: 1.5px; text-transform: uppercase; }
+    .fare-amount { font-family: 'Playfair Display', serif; font-size: 1.6rem; color: #f4c542; letter-spacing: 1px; }
+    .fare-per { color: rgba(255,255,255,0.35); font-size: 0.7rem; margin-top: 2px; text-align: right; }
+
+    /* ===== ERROR ===== */
+    .error-msg {
+      background: rgba(255,80,80,0.12);
+      border: 1px solid rgba(255,80,80,0.3);
+      border-radius: 10px;
+      padding: 10px 14px;
+      color: #ff8080;
+      font-size: 0.82rem;
+      margin-bottom: 18px;
+    }
+
+    /* ===== BUTTON ===== */
+    .btn-book {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(90deg, #f4c542, #f07040);
+      border: none;
+      border-radius: 12px;
+      color: #0d1b2a;
+      font-family: 'Playfair Display', serif;
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: transform 0.15s, box-shadow 0.15s;
+      box-shadow: 0 6px 24px rgba(244,197,66,0.3);
+    }
+    .btn-book:hover { transform: translateY(-2px); box-shadow: 0 10px 36px rgba(244,197,66,0.45); }
+    .btn-book:active { transform: translateY(0); }
+
+    /* ===== SUCCESS SCREEN ===== */
+    .success-screen { text-align: center; animation: popIn 0.5s cubic-bezier(0.34,1.56,0.64,1); }
+    @keyframes popIn { from { opacity:0; transform:scale(0.88); } to { opacity:1; transform:scale(1); } }
+
+    .check-circle {
+      width: 80px; height: 80px;
+      background: linear-gradient(135deg, #56ab2f, #a8e063);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.4rem;
+      margin: 0 auto 20px;
+      box-shadow: 0 10px 40px rgba(86,171,47,0.5);
+    }
+    .success-title { font-family: 'Playfair Display', serif; font-size: 1.65rem; color: #f4c542; margin-bottom: 6px; }
+    .success-sub { color: rgba(255,255,255,0.45); font-size: 0.82rem; margin-bottom: 30px; }
+
+    /* ===== TICKET CARD ===== */
+    .ticket {
+      background: rgba(255,255,255,0.06);
+      border: 1px dashed rgba(255,255,255,0.22);
+      border-radius: 16px;
+      padding: 6px 0;
+      margin-bottom: 28px;
+      text-align: left;
+    }
+    .ticket-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 22px;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .ticket-row:last-child { border-bottom: none; }
+    .t-label { color: rgba(255,255,255,0.38); font-size: 0.7rem; letter-spacing: 1.5px; text-transform: uppercase; }
+    .t-value { color: #ffffff; font-size: 0.9rem; font-weight: 500; }
+    .t-value.gold { color: #f4c542; font-family: 'Playfair Display', serif; font-size: 1rem; }
+    .t-value.route { display: flex; align-items: center; gap: 8px; }
+    .arrow-icon { color: rgba(255,255,255,0.3); font-size: 0.85rem; }
+
+    /* ===== RESET BUTTON ===== */
+    .btn-reset {
+      width: 100%;
+      padding: 14px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 12px;
+      color: rgba(255,255,255,0.8);
+      font-family: 'Poppins', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-reset:hover { background: rgba(255,255,255,0.14); }
+
+    /* ===== DIVIDER ===== */
+    .divider { border: none; border-top: 1px solid rgba(255,255,255,0.08); margin: 0 0 20px; }
+
+    @media (max-width: 480px) {
+      .card { padding: 30px 22px; }
+      .form-row { flex-direction: column; gap: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <script type="text/babel">
+    const { useState } = React;
+
+    // ===== 20 STATIONS =====
+    const ALL_STATIONS = [
+      "New Delhi",
+      "Mumbai Central",
+      "Chennai Central",
+      "Kolkata (Howrah)",
+      "Bengaluru City",
+      "Hyderabad (Deccan)",
+      "Ahmedabad",
+      "Pune Junction",
+      "Jaipur Junction",
+      "Lucknow",
+      "Kanpur Central",
+      "Nagpur Junction",
+      "Bhopal Junction",
+      "Indore Junction",
+      "Patna Junction",
+      "Agra Cantt",
+      "Varanasi Junction",
+      "Surat",
+      "Coimbatore",
+      "Kochi Central"
+    ];
+
+    // ===== FARES PER CLASS PER PERSON =====
+    const CLASS_FARES = {
+      "Sleeper (SL)":        450,
+      "AC 3-Tier (3A)":     1200,
+      "AC 2-Tier (2A)":     1800,
+      "AC First Class (1A)": 3200,
+    };
+
+    // ===== FARE CALCULATOR using if-else =====
+    function calculateFare(classType, passengers) {
+      let baseFare;
+      if (classType === "Sleeper (SL)") {
+        baseFare = 450;
+      } else if (classType === "AC 3-Tier (3A)") {
+        baseFare = 1200;
+      } else if (classType === "AC 2-Tier (2A)") {
+        baseFare = 1800;
+      } else if (classType === "AC First Class (1A)") {
+        baseFare = 3200;
+      } else {
+        baseFare = 0;
+      }
+      return baseFare * passengers;
+    }
+
+    // ===== GENERATE RANDOM PNR =====
+    function generatePNR() {
+      return Math.floor(1000000000 + Math.random() * 9000000000).toString();
+    }
+
+    // ===== MAIN APP =====
+    function App() {
+      const [from, setFrom]           = useState("");
+      const [to, setTo]               = useState("");
+      const [classType, setClassType] = useState("Sleeper (SL)");
+      const [passengers, setPassengers] = useState(1);
+      const [error, setError]         = useState("");
+      const [booked, setBooked]       = useState(false);
+      const [pnr, setPnr]             = useState("");
+
+      // Stations filtered using if-else logic
+      const fromList = ALL_STATIONS;
+      const toList   = ALL_STATIONS.filter(station => {
+        if (station === from) {
+          return false; // remove selected from-station from to-list
+        } else {
+          return true;
+        }
+      });
+
+      const fare = calculateFare(classType, passengers);
+
+      // ===== BOOK NOW HANDLER with if-else validation =====
+      function handleBookNow() {
+        if (from === "") {
+          setError("⚠ Please select a From Station.");
+        } else if (to === "") {
+          setError("⚠ Please select a To Station.");
+        } else if (from === to) {
+          setError("⚠ From and To stations cannot be the same.");
+        } else {
+          setError("");
+          setPnr(generatePNR());
+          setBooked(true);
+        }
+      }
+
+      function handleReset() {
+        setFrom("");
+        setTo("");
+        setClassType("Sleeper (SL)");
+        setPassengers(1);
+        setError("");
+        setBooked(false);
+        setPnr("");
+      }
+
+      // ===== SUCCESS SCREEN =====
+      if (booked) {
+        return (
+          <div className="card">
+            <div className="success-screen">
+              <div className="check-circle">✓</div>
+              <div className="success-title">Ticket Booked Successfully!</div>
+              <div className="success-sub">Your journey is confirmed. Have a wonderful trip! 🎉</div>
+
+              <div className="ticket">
+                <div className="ticket-row">
+                  <span className="t-label">PNR Number</span>
+                  <span className="t-value gold">{pnr}</span>
+                </div>
+                <div className="ticket-row">
+                  <span className="t-label">From</span>
+                  <span className="t-value">{from}</span>
+                </div>
+                <div className="ticket-row">
+                  <span className="t-label">To</span>
+                  <span className="t-value">{to}</span>
+                </div>
+                <div className="ticket-row">
+                  <span className="t-label">Class</span>
+                  <span className="t-value">{classType}</span>
+                </div>
+                <div className="ticket-row">
+                  <span className="t-label">Passengers</span>
+                  <span className="t-value">{passengers}</span>
+                </div>
+                <div className="ticket-row">
+                  <span className="t-label">Total Fare</span>
+                  <span className="t-value gold">₹ {fare.toLocaleString("en-IN")}</span>
+                </div>
+              </div>
+
+              <button className="btn-reset" onClick={handleReset}>
+                ← Book Another Ticket
+              </button>
+            </div>
+          </div>
+        );
+      }
+
+      // ===== BOOKING FORM =====
+      return (
+        <div className="card">
+          {/* Header */}
+          <div className="header">
+            <div className="logo">🚆 Train<span>Book</span></div>
+            <div className="tagline">India's Premier Rail Reservation</div>
+          </div>
+
+          <hr className="divider" />
+
+          {/* From & To */}
+          <div className="form-row">
+            <div className="form-group">
+              <label>From Station</label>
+              <select
+                value={from}
+                onChange={(e) => {
+                  setFrom(e.target.value);
+                  setTo(""); // reset To when From changes
+                  setError("");
+                }}
+              >
+                <option value="">-- Select --</option>
+                {fromList.map(station => (
+                  <option key={station} value={station}>{station}</option>
+                ))}
+              </select>
+            </div>
+
+            <div className="form-group">
+              <label>To Station</label>
+              <select
+                value={to}
+                onChange={(e) => { setTo(e.target.value); setError(""); }}
+                disabled={!from}
+              >
+                <option value="">-- Select --</option>
+                {toList.map(station => (
+                  <option key={station} value={station}>{station}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {/* Class & Passengers */}
+          <div className="form-row">
+            <div className="form-group">
+              <label>Travel Class</label>
+              <select value={classType} onChange={(e) => setClassType(e.target.value)}>
+                {Object.keys(CLASS_FARES).map(cls => (
+                  <option key={cls} value={cls}>{cls}</option>
+                ))}
+              </select>
+            </div>
+
+            <div className="form-group">
+              <label>Passengers</label>
+              <select value={passengers} onChange={(e) => setPassengers(Number(e.target.value))}>
+                {[1,2,3,4,5,6].map(n => (
+                  <option key={n} value={n}>{n} Passenger{n > 1 ? "s" : ""}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {/* Fare Display */}
+          <div className="fare-display">
+            <div>
+              <div className="fare-label">Total Fare</div>
+              <div style={{color:"rgba(255,255,255,0.35)", fontSize:"0.7rem", marginTop:"2px"}}>
+                ₹{CLASS_FARES[classType].toLocaleString("en-IN")} × {passengers} passenger{passengers > 1 ? "s" : ""}
+              </div>
+            </div>
+            <div style={{textAlign:"right"}}>
+              <div className="fare-amount">₹ {fare.toLocaleString("en-IN")}</div>
+            </div>
+          </div>
+
+          {/* Error */}
+          {error && <div className="error-msg">{error}</div>}
+
+          {/* Book Now Button */}
+          <button className="btn-book" onClick={handleBookNow}>
+            Book Now 🎫
+          </button>
+        </div>
+      );
+    }
+
+    // ===== RENDER =====
+    const root = ReactDOM.createRoot(document.getElementById("root"));
+    root.render(<App />);
+  </script>
+</body>
+</html>
